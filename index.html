@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burning Love · Alice & Thomas · 10 ans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #f5efe6; color: #111111; font-family: 'Jost', sans-serif; font-weight: 300; min-height: 100vh; }
+  .page { max-width: 620px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  .header { text-align: center; margin-bottom: 56px; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #9c7a5a; margin-bottom: 18px; }
+  .title-burning { font-family: 'Cormorant Garamond', serif; font-size: clamp(44px, 10vw, 70px); font-weight: 300; line-height: 1.05; color: #111111; letter-spacing: 0.02em; }
+  .title-burning em { font-style: italic; color: #a0401a; }
+  .divider { width: 40px; height: 1px; background: #c4a882; margin: 26px auto; }
+  .intro-text { font-size: 13.5px; line-height: 1.9; color: #333333; text-align: center; max-width: 460px; margin: 0 auto; }
+
+  .progress-wrap { margin-bottom: 36px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #9c7a5a; margin-bottom: 9px; }
+  .progress-bar { height: 1px; background: #ddd0bc; }
+  .progress-fill { height: 1px; background: #a0401a; transition: width 0.5s ease; }
+
+  .question-card { background: #ffffff; border: 1px solid #e0d0bc; padding: 38px 34px; display: none; }
+  .question-card.active { display: block; }
+
+  .q-number { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #b09070; margin-bottom: 18px; }
+  .q-text { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; line-height: 1.45; color: #111111; margin-bottom: 28px; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; }
+
+  .option {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 16px;
+    border: 1px solid #d0c0aa;
+    background: #fdf8f2;
+    cursor: pointer; text-align: left; width: 100%;
+    font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400;
+    color: #111111;
+    line-height: 1.5;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .option:hover { border-color: #9c7a5a; background: #f5ece0; }
+  .option.correct  { border-color: #3a7a2a !important; background: #e8f5e2 !important; color: #1a4a0a !important; pointer-events: none; }
+  .option.wrong    { border-color: #c03030 !important; background: #fdf0f0 !important; color: #5a0a0a !important; pointer-events: none; }
+  .option.reveal-correct { border-color: #3a7a2a !important; background: #f2faee !important; color: #1a4a0a !important; pointer-events: none; }
+  .option.locked   { pointer-events: none; }
+
+  .option-letter { width: 22px; height: 22px; border: 1px solid #c4a882; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; color: #9c7a5a; }
+
+  .feedback { margin-top: 18px; padding: 13px 16px; font-size: 13px; font-style: italic; color: #3d2b18; border-left: 2px solid #c4a882; display: none; line-height: 1.7; background: #fdf6ec; }
+  .feedback.visible { display: block; }
+
+  .btn-next { display: none; margin-top: 20px; width: 100%; padding: 15px; background: #1a1208; color: #f5efe6; border: none; font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-next:hover { background: #a0401a; }
+  .btn-next.visible { display: block; }
+
+  .results { display: none; text-align: center; padding: 56px 24px; background: #ffffff; border: 1px solid #e0d0bc; }
+  .results.visible { display: block; }
+  .results-score { font-family: 'Cormorant Garamond', serif; font-size: 76px; font-weight: 300; color: #a0401a; line-height: 1; margin-bottom: 6px; }
+  .results-sub { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #9c7a5a; margin-bottom: 32px; }
+  .results-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; font-style: italic; color: #111111; margin-bottom: 14px; }
+  .results-msg { font-size: 14px; line-height: 1.9; color: #333333; max-width: 400px; margin: 0 auto 28px; }
+
+  .results-info { background: #fdf5ec; border: 1px solid #e0d0bc; padding: 26px 30px; text-align: left; margin-top: 24px; display: none; }
+  .results-info.visible { display: block; }
+  .info-label { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #9c7a5a; margin-bottom: 14px; }
+  .info-item { display: flex; gap: 13px; padding: 9px 0; border-bottom: 1px solid #eeddc8; font-size: 13.5px; color: #111111; line-height: 1.6; }
+  .info-item:last-child { border-bottom: none; }
+  .info-dot { color: #a0401a; flex-shrink: 0; }
+
+  .btn-retry { margin-top: 28px; padding: 13px 30px; border: 1px solid #1a1208; background: transparent; color: #1a1208; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .btn-retry:hover { background: #1a1208; color: #f5efe6; }
+
+  @media (max-width: 480px) {
+    .question-card { padding: 26px 18px; }
+    .results { padding: 40px 16px; }
+    .results-info { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="eyebrow">3 · 4 · 5 Juillet 2026 · Rognes, Provence</div>
+    <h1 class="title-burning">Burning<br><em>Love</em></h1>
+    <div class="divider"></div>
+    <p class="intro-text">Dix ans. Une maison sous le soleil de Provence. Et vous — si vous nous connaissez vraiment.<br>Obtenez 90&nbsp;% ou plus pour recevoir les détails de ce week-end d'exception.</p>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span id="progressLabel">Question 1 sur 14</span>
+      <span id="progressScore">0 correct</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="results" id="results">
+    <div class="results-score" id="finalScore">0%</div>
+    <div class="results-sub" id="finalRatio"></div>
+    <div class="divider" style="margin:20px auto;"></div>
+    <div class="results-title" id="resultsTitle"></div>
+    <p class="results-msg" id="resultsMsg"></p>
+    <div class="results-info" id="resultsInfo">
+      <div class="info-label">Le week-end · Burning Love</div>
+      <div class="info-item"><span class="info-dot">◦</span><span><strong>Dates</strong> — 3, 4 &amp; 5 juillet 2026</span></div>
+      <div class="info-item"><span class="info-dot">◦</span><span><strong>Lieu</strong> — Notre maison provençale à Rognes</span></div>
+      <div class="info-item"><span class="info-dot">◦</span><span><strong>Dress code</strong> — Élégance décontractée, tons naturels et chaleureux</span></div>
+      <div class="info-item"><span class="info-dot">◦</span><span><strong>Logement</strong> — Hébergement sur place pour les proches, détails à suivre</span></div>
+      <div class="info-item"><span class="info-dot">◦</span><span><strong>RSVP</strong> — Contactez directement Alice ou Thomas</span></div>
+    </div>
+    <button class="btn-retry" onclick="restartQuiz()">Recommencer</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  { q: "Depuis combien de temps Alice et Thomas se connaissent-ils ?", options: ["Plus de 25 ans","Environ 18 ans","Plus de 30 ans","Depuis le lycée seulement"], correct: 0, hint: "Leur histoire commence bien avant le mariage — une longévité rare." },
+  { q: "Où Alice et Thomas se sont-ils mariés ?", options: ["Hameau de Valouse","Mas des Oliviers, Aix-en-Provence","Domaine de la Verrière, Luberon","Abbaye de Sénanque"], correct: 0, hint: "Un lieu confidentiel et hors du temps, loin des grandes salles de réception." },
+  { q: "Quelle était la chanson d'entrée lors de leur dîner de mariage ?", options: ["The Strokes — Last Nite","Daft Punk — Get Lucky","Air — La Femme d'Argent","Phoenix — 1901"], correct: 0, hint: "Un classique New-Yorkais pour une entrée provençale — inoubliable." },
+  { q: "Quels sont les deuxièmes prénoms d'Alice ?", options: ["Émilie Sophie","Marie Claire","Lucie Anne","Camille Rose"], correct: 0, hint: "Deux prénoms classiques, élégants, parfaitement assortis au premier." },
+  { q: "Quels sont les deuxièmes prénoms de Thomas ?", options: ["Patrick Charles","Henri Louis","Marc Antoine","Pierre François"], correct: 0, hint: "Une combinaison qui sonne presque British — deux prénoms de ses grands-pères." },
+  { q: "Quel sport pratique Alice ?", options: ["Badminton","Tennis","Natation","Yoga"], correct: 0, hint: "Un sport de raquette — mais pas celui de Thomas." },
+  { q: "Quel sport pratique régulièrement Thomas ?", options: ["Tennis","Course à pied","Padel","Golf"], correct: 0, hint: "Le sport des courts en terre battue et des balles jaunes." },
+  { q: "Quel est le nom de jeune fille d'Alice ?", options: ["Detroulleau","Beaumont","Rousseau","Lavigne"], correct: 0, hint: "Un nom peu commun, avec un charme un peu ancien." },
+  { q: "Quelle est la taille d'Alice ?", options: ["172 cm","165 cm","168 cm","175 cm"], correct: 0, hint: "Légèrement au-dessus de la moyenne française." },
+  { q: "Quel est le poids actuel de Thomas ?", options: ["88 kg","78 kg","82 kg","92 kg"], correct: 0, hint: "La Provence et la crème fraîche laissent des traces." },
+  { q: "Quelle est la taille de leur piscine ?", options: ["12 m × 4,5 m","10 m × 4 m","14 m × 5 m","11 m × 4 m"], correct: 0, hint: "Une belle piscine rectangulaire, idéale pour les longueurs." },
+  { q: "Quelles sont les couleurs préférées d'Alice ?", options: ["Terracotta et vert sauge","Bleu Klein et ocre","Blanc et lin naturel","Rose poudré et grège"], correct: 0, hint: "Des couleurs qui disent beaucoup sur l'âme de la maison à Rognes." },
+  { q: "Quel est l'aliment fétiche d'Alice ?", options: ["La crème fraîche","Le fromage de chèvre","La tapenade","Le miel de Provence"], correct: 0, hint: "Un ingrédient polyvalent qu'elle glisse dans presque tout." },
+  { q: "Quel est le grand rêve d'Alice et Thomas ?", options: ["Partir 6 mois en bateau avec les enfants","Ouvrir un boutique-hôtel en Provence","Traverser l'Amérique du Sud en van","S'installer un an au Japon"], correct: 0, hint: "Un rêve de liberté, de mer et de famille — voiles déployées vers l'horizon." }
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (idx === 0 ? ' active' : '');
+    card.id = 'q' + idx;
+    const letters = ['A','B','C','D'];
+    const items = shuffle(q.options.map((o, i) => ({ text: o, isCorrect: i === q.correct })));
+    const optsHTML = items.map((o, i) =>
+      `<button class="option" data-correct="${o.isCorrect}" onclick="selectOption(${idx}, this, ${o.isCorrect})">
+        <span class="option-letter">${letters[i]}</span>
+        <span>${o.text}</span>
+      </button>`
+    ).join('');
+    card.innerHTML = `
+      <div class="q-number">Question ${idx + 1} <span style="opacity:0.4">/ ${questions.length}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts${idx}">${optsHTML}</div>
+      <div class="feedback" id="fb${idx}">${q.hint}</div>
+      <button class="btn-next" id="next${idx}" onclick="nextQuestion(${idx})">${idx === questions.length - 1 ? 'Voir mes résultats →' : 'Question suivante →'}</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, btn, isCorrect) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll(`#opts${qIdx} .option`).forEach(o => {
+    o.classList.add('locked');
+    if (o.dataset.correct === 'true') o.classList.add('reveal-correct');
+  });
+  btn.classList.remove('reveal-correct');
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  if (isCorrect) score++;
+  document.getElementById('fb' + qIdx).classList.add('visible');
+  document.getElementById('next' + qIdx).classList.add('visible');
+  updateProgress();
+}
+
+function nextQuestion(currentIdx) {
+  document.getElementById('q' + currentIdx).classList.remove('active');
+  answered = false;
+  if (currentIdx === questions.length - 1) { showResults(); return; }
+  currentQ = currentIdx + 1;
+  document.getElementById('q' + currentQ).classList.add('active');
+  document.getElementById('progressLabel').textContent = `Question ${currentQ + 1} sur ${questions.length}`;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = Math.round((currentQ / questions.length) * 100) + '%';
+  document.getElementById('progressScore').textContent = score + ' correct' + (score > 1 ? 's' : '');
+}
+
+function showResults() {
+  document.getElementById('progressWrap').style.display = 'none';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('finalScore').textContent = pct + '%';
+  document.getElementById('finalRatio').textContent = score + ' bonnes réponses sur ' + questions.length;
+  let title, msg, showInfo;
+  if (pct >= 90) {
+    title = 'Vous êtes des nôtres.';
+    msg = 'Vous nous connaissez par cœur. Ce week-end de juillet est fait pour vous — venez célébrer dix ans de Burning Love avec nous.';
+    showInfo = true;
+  } else if (pct >= 70) {
+    title = 'Presque — mais pas tout à fait.';
+    msg = 'Il vous manque quelques détails pour entrer dans notre intimité. Renseignez-vous auprès de nos proches, puis revenez.';
+    showInfo = false;
+  } else {
+    title = 'Vous avez encore du chemin.';
+    msg = "Nous sommes touchés que vous ayez essayé. Ce week-end est pour ceux qui nous connaissent vraiment. L'enquête continue.";
+    showInfo = false;
+  }
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsMsg').textContent = msg;
+  if (showInfo) document.getElementById('resultsInfo').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartQuiz() {
+  score = 0; currentQ = 0; answered = false;
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('resultsInfo').classList.remove('visible');
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('progressLabel').textContent = `Question 1 sur ${questions.length}`;
+  document.getElementById('progressScore').textContent = '0 correct';
+  document.getElementById('progressFill').style.width = '0%';
+  buildQuiz();
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
